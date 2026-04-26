@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}会话 {{ session.id[:8] }}... — Claude Code 会话记录{% endblock %}
+{% block content %}
+
+<div class="header-row">
+  <a href="/" class="back-link">← 返回列表</a>
+  <h1>会话详情</h1>
+</div>
+
+<div class="session-info">
+  <div><label>会话 ID</label> <code>{{ session.id }}</code></div>
+  <div><label>状态</label> <span class="session-status {{ session.status }}">{{ session.status }}</span></div>
+  <div><label>模型</label> <span>{{ session.model or '-' }}</span></div>
+  <div><label>来源</label> <span>{{ session.source or '-' }}</span></div>
+  <div><label>开始时间</label> <span>{{ session.start_time or '-' }}</span></div>
+  <div><label>结束时间</label> <span>{{ session.end_time or '-' }}</span></div>
+  <div><label>项目目录</label> <code class="dir">{{ session.project_dir or '-' }}</code></div>
+  <div><label>回合数</label> <span>{{ turns|length }}</span></div>
+</div>
+
+<div class="conversation">
+{% for turn in turns %}
+  <div class="turn" id="turn-{{ turn.turn_index }}">
+    <div class="turn-header">
+      <span class="turn-index">#{{ turn.turn_index + 1 }}</span>
+      <span class="turn-time">{{ turn.timestamp or '' }}</span>
+    </div>
+
+    {# 用户输入 #}
+    <div class="turn-user">
+      <div class="turn-role">👤 用户</div>
+      <div class="turn-content"><pre>{{ turn.user_prompt }}</pre></div>
+    </div>
+
+    {# 工具调用 #}
+    {% if turn.tool_calls %}
+    <div class="turn-tools">
+      <details>
+        <summary>🔧 {{ turn.tool_calls|length }} 次工具调用</summary>
+        {% for tc in turn.tool_calls %}
+        <div class="tool-call">
+          <div class="tool-header">
+            <span class="tool-name">{{ tc.tool_name }}</span>
+            <span class="tool-duration">{{ tc.duration_ms }}ms</span>
+            {% if not tc.success %}<span class="tool-fail">失败</span>{% endif %}
+          </div>
+          <details>
+            <summary>输入</summary>
+            <pre class="tool-io">{{ tc.tool_input }}</pre>
+          </details>
+          <details>
+            <summary>输出</summary>
+            <pre class="tool-io">{{ tc.tool_response }}</pre>
+          </details>
+        </div>
+        {% endfor %}
+      </details>
+    </div>
+    {% endif %}
+
+    {# 思考过程 #}
+    {% if turn.thinking_content %}
+    <div class="turn-thinking">
+      <details>
+        <summary>🧠 思考过程</summary>
+        <pre>{{ turn.thinking_content }}</pre>
+      </details>
+    </div>
+    {% endif %}
+
+    {# 助手回复 #}
+    {% if turn.assistant_response %}
+    <div class="turn-assistant">
+      <div class="turn-role">🤖 助手</div>
+      <div class="turn-content">{{ turn.assistant_response }}</div>
+    </div>
+    {% elif not turn.tool_calls and not turn.thinking_content %}
+    <div class="turn-assistant pending">
+      <div class="turn-role">🤖 助手</div>
+      <div class="turn-content muted">等待回复中...</div>
+    </div>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="empty">暂无对话记录。</div>
+{% endfor %}
+</div>
+
+{% endblock %}

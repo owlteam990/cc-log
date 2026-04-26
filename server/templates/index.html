@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}会话列表 — Claude Code 会话记录{% endblock %}
+{% block content %}
+
+<div class="header-row">
+  <h1>会话列表</h1>
+  <span class="muted">最近 {{ sessions|length }} 个会话</span>
+</div>
+
+<div class="session-list">
+{% for s in sessions %}
+  <a href="/session/{{ s.id }}" class="session-card">
+    <div class="session-main">
+      <span class="session-id">{{ s.id[:8] }}...</span>
+      <span class="session-status {{ s.status }}">{{ s.status }}</span>
+    </div>
+    <div class="session-meta">
+      {% if s.model %}<span>{{ s.model }}</span>{% endif %}
+      <span class="muted">{{ s.start_time or '-' }}</span>
+      {% if s.turn_count %}<span>{{ s.turn_count }} 轮对话</span>{% endif %}
+    </div>
+    <div class="session-dir" title="{{ s.project_dir }}">{{ s.project_dir or '' }}</div>
+  </a>
+{% else %}
+  <div class="empty">暂无会话记录。启动 Claude Code 并开始对话后，会自动记录到这里。</div>
+{% endfor %}
+</div>
+
+{% if sessions|length == 30 %}
+<div class="pagination">
+  <a href="/?page={{ page + 1 }}">下一页 →</a>
+</div>
+{% endif %}
+
+{% endblock %}

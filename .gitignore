@@ -1,0 +1,9 @@
+sessions.db
+sessions.db-wal
+sessions.db-shm
+.claude/settings.local.json
+__pycache__/
+*.pyc
+server/__pycache__/
+db/__pycache__/
+.claude/

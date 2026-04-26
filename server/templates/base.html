@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Claude Code 会话记录{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>
+  <a href="/" class="brand">Claude Code 会话记录</a>
+  <span class="nav-stats" id="navStats"></span>
+</nav>
+<main>{% block content %}{% endblock %}</main>
+<script>
+// 加载统计信息
+fetch('/api/stats').then(r=>r.json()).then(s=>{
+  document.getElementById('navStats').textContent =
+    `会话: ${s.total_sessions} | 对话: ${s.total_turns} | 思考: ${s.thinking_turns} | 工具: ${s.total_tool_calls}`;
+});
+</script>
+</body>
+</html>
